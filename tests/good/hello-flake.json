@@ -1,0 +1,19 @@
+{
+  "name": "hello-flake",
+  "about": "The test program of Sona Community's checks, as a flake (not a real program)",
+  "author": "Sona Community",
+  "homepage": "https://github.com/chasecichorz/sona-community",
+  "source": {
+    "type": "github",
+    "owner": "chasecichorz",
+    "repo": "sona-community",
+    "rev": "d5f4f0b2112a632e354d00bd7096526a72333cca",
+    "hash": "sha256-FVfHMLfTrWAbzllO7ouNYOAtm3tJ+oagEgk63+mCyas=",
+    "dir": "test/hello-flake"
+  },
+  "license": "MIT",
+  "recipe": {
+    "kind": "flake",
+    "package": "default"
+  }
+}
