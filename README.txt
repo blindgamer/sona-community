@@ -152,8 +152,12 @@ one program file is changed, and never runs anything from the pull
 request. Then index.json, the list Sona Manager reads, is written again.
 
 
-For the maintainers (Chase, Josh and Kevin)
--------------------------------------------
+For the maintainers
+-------------------
+
+The maintainers are chasecichorz (Chase), jhdrummer3 (Josh), kcrpine
+(Kevin) and kc0usm-collab. Only they may change takedowns.json and
+anything outside programs/.
 
 - Taking a program down: add it to takedowns.json, with the date and a
   plain reason, and push to main:
@@ -163,6 +167,14 @@ For the maintainers (Chase, Josh and Kevin)
   Sona Manager tells everyone who has it, and offers to remove it. The
   name can't be used again. Contributors can't change takedowns.json:
   the checks refuse it, and CODEOWNERS names the maintainers.
+- Promotion: a community program can move into Sona's own catalog,
+  checked by the Sona team. A team reviewer opens the promotion pull
+  request in Sona, using the community entry's pinned rev and hash, with
+  "fromCommunity": "NAME" in Sona's entry. Here a maintainer adds
+  "promoted_to": "team" to the program's file (and "team_id": "ID" when
+  its id in Sona differs from its name). Sona Manager then prefers Sona's
+  own one, and offers everyone who has the community copy to switch.
+  Pull requests from contributors can't set these.
 - Anything else (build.nix, the checks, removing a program, moving one
   to another repository) is done by a maintainer, by hand. Pull requests
   that change more than one program file are never merged by themselves.

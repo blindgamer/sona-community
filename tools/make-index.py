@@ -40,6 +40,8 @@ def main(argv):
             "homepage": p["homepage"], "license": p["license"],
             "source": f"https://github.com/{s['owner']}/{s['repo']}",
             "rev": s["rev"],
+            # Moved into Sona's own catalog: Sona Manager prefers that one.
+            **{k: p[k] for k in ("promoted_to", "team_id") if k in p},
         })
     index = {"format": 1, "catalogRev": argv[0], "programs": programs}
     with open(os.path.join(HERE, "index.json"), "w") as f:

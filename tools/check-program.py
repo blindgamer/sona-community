@@ -51,6 +51,10 @@ FREE = {
 }
 
 TOP_KEYS = {"name", "about", "author", "homepage", "source", "license", "recipe"}
+# Set only by the maintainers, when a program moves into Sona's own
+# catalog (the team's): "promoted_to": "team", and "team_id", its id
+# there when that isn't its name here. A pull request can't change them.
+PROMOTION_KEYS = {"promoted_to", "team_id"}
 SOURCE_KEYS = {"type", "owner", "repo", "rev", "hash", "dir"}
 BUILDERS = {"python", "make", "meson", "cmake", "go", "rust", "script"}
 RECIPE_KEYS = {
@@ -125,7 +129,7 @@ def check_contents(p, file_name):
         return False
     good = True
     name = file_name.removesuffix(".json")
-    extra = set(p) - TOP_KEYS
+    extra = set(p) - TOP_KEYS - PROMOTION_KEYS
     missing = TOP_KEYS - set(p)
     if extra:
         problem("Parts that are not known: " + ", ".join(sorted(extra)))
@@ -133,6 +137,12 @@ def check_contents(p, file_name):
     if missing:
         problem("Parts that are missing: " + ", ".join(sorted(missing)))
         return False
+    if "promoted_to" in p and p["promoted_to"] != "team":
+        problem('promoted_to can only be "team".')
+        good = False
+    if "team_id" in p and not (isinstance(p["team_id"], str) and NAME.match(p["team_id"])):
+        problem("team_id: the id in Sona's own catalog, in small letters, digits and dashes.")
+        good = False
     if not isinstance(p["name"], str) or not NAME.match(p["name"]):
         problem("name: 2 to 40 small letters, digits and dashes, starting with a letter or digit.")
         good = False
@@ -375,7 +385,7 @@ def check_output(paths):
         ok("The package holds only what a person's own programs may hold.")
 
 
-def check_file(file_path, catalog, offline, before=None):
+def check_file(file_path, catalog, offline, before=None, pull_request=False):
     file_name = os.path.basename(file_path)
     try:
         with open(file_path, encoding="utf-8") as f:
@@ -391,6 +401,10 @@ def check_file(file_path, catalog, offline, before=None):
     if p["name"] in down:
         problem(f"{p['name']} was taken down from Sona Community, so the name can't be used: "
                 f"{down[p['name']].get('reason', '')}")
+        return
+    if pull_request and any(p.get(k) != (before or {}).get(k) for k in PROMOTION_KEYS):
+        problem("promoted_to and team_id say that a program moved into Sona's own "
+                "catalog. Only the maintainers change them.")
         return
     if before is not None:
         b = before.get("source", {})
@@ -455,7 +469,7 @@ def main(argv):
                 file_path = os.path.join(tmp, os.path.basename(path))
                 with open(file_path, "w") as f:
                     f.write(show.stdout)
-                check_file(file_path, catalog, offline, before)
+                check_file(file_path, catalog, offline, before, pull_request=True)
                 shutil.rmtree(tmp, ignore_errors=True)
     elif len(argv) == 1:
         check_file(argv[0], catalog, offline)

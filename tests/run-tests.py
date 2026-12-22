@@ -137,6 +137,11 @@ try:
     pr("changes where an existing program comes from",
        add("hello-sona", "good/hello-sona.json", moved), False, "needs a maintainer")
 
+    def promote(p):
+        p["promoted_to"] = "team"
+    pr("marks a program as promoted into Sona's own catalog",
+       add("hello-sona", "good/hello-sona.json", promote), False, "Only the maintainers")
+
     def remove_one():
         os.remove(os.path.join(repo, "programs", "hello-sona.json"))
     pr("removes a program", remove_one, False, "are for the maintainers")
