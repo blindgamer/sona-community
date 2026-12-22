@@ -1,0 +1,18 @@
+{
+  "name": "wrong-hash",
+  "about": "The test program of Sona Community's checks (not a real program)",
+  "author": "Sona Community",
+  "homepage": "https://github.com/chasecichorz/sona-community",
+  "source": {
+    "type": "github",
+    "owner": "chasecichorz",
+    "repo": "sona-community",
+    "rev": "72d881f3a5f5a8ae579395dd29d999a894dfb85f",
+    "hash": "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+    "dir": "test/hello-sona"
+  },
+  "license": "MIT",
+  "recipe": {
+    "kind": "package.nix"
+  }
+}
