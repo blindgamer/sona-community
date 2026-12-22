@@ -1,0 +1,7 @@
+# The maintainers of Sona Community: Chase, Josh and Kevin. Only they may
+# change these files. Contributors change one file in programs/ per pull
+# request, which is checked and merged by itself (.github/workflows).
+*                   @chasecichorz @jhdrummer3 @kcrpine
+# Program files have no owner: the checks look at them, not a person.
+/programs/
+/takedowns.json     @chasecichorz @jhdrummer3 @kcrpine

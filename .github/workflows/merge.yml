@@ -1,0 +1,90 @@
+# Merge checked programs: merges a pull request by itself when "Check
+# program" passed for its exact newest commit and it adds or changes one
+# program file and nothing else. Then it writes index.json again.
+#
+# It never checks out or runs anything from a pull request. What the pull
+# request changes is asked of GitHub again here, because a pull request
+# that changed the checks themselves could make them pass: such a pull
+# request changes more than one file, and is left for the maintainers.
+name: Merge checked programs
+
+on:
+  workflow_run:
+    workflows: ["Check program"]
+    types: [completed]
+
+permissions:
+  contents: write
+  pull-requests: write
+  checks: read
+
+concurrency:
+  group: catalog-main
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  merge:
+    name: Merge the checked program
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    if: >-
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.conclusion == 'success'
+    steps:
+      - name: Merge it if everything holds
+        id: merge
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+        run: |
+          set -euo pipefail
+          # The pull request whose newest commit is the one that was checked.
+          prs=$(gh pr list --repo "$REPO" --state open --limit 200 \
+                  --json number,headRefOid,isDraft,baseRefName \
+                  --jq ".[] | select(.headRefOid == \"$SHA\" and .baseRefName == \"main\" and (.isDraft | not)) | .number")
+          if [ "$(printf '%s\n' "$prs" | grep -c .)" != 1 ]; then
+            echo "No single open pull request has $SHA as its newest commit; nothing to merge."
+            exit 0
+          fi
+          pr=$prs
+          # Exactly one file, added or changed, in programs/.
+          files=$(gh api "repos/$REPO/pulls/$pr/files" --paginate --jq '.[] | "\(.status) \(.filename)"')
+          echo "Pull request $pr changes:"; echo "$files"
+          if [ "$(printf '%s\n' "$files" | grep -c .)" != 1 ] \
+             || ! printf '%s\n' "$files" | grep -Eq '^(added|modified) programs/[a-z0-9][a-z0-9-]{1,39}\.json$'; then
+            echo "It changes more than one program file, or something else: left for the maintainers."
+            exit 0
+          fi
+          # The check passed for this exact commit, in the check workflow
+          # of main (not one a pull request brought).
+          path=$(gh api "repos/$REPO/actions/runs/$RUN_ID" --jq '.path')
+          if [ "$path" != ".github/workflows/check.yml" ]; then
+            echo "The run was not .github/workflows/check.yml ($path)."; exit 0
+          fi
+          passed=$(gh api "repos/$REPO/commits/$SHA/check-runs?per_page=100" \
+                     --jq '[.check_runs[] | select(.name == "Check the program file" and .app.slug == "github-actions")] | (length > 0 and all(.conclusion == "success"))')
+          if [ "$passed" != true ]; then
+            echo "The check did not pass for $SHA."; exit 0
+          fi
+          name=$(printf '%s\n' "$files" | sed -E 's|^[a-z]+ programs/(.*)\.json$|\1|')
+          down=$(gh api "repos/$REPO/contents/takedowns.json?ref=main" --jq '.content' | base64 -d \
+                   | jq -r --arg n "$name" '[.takedowns[].name] | index($n) != null')
+          if [ "$down" = true ]; then
+            echo "$name is in takedowns.json."; exit 0
+          fi
+          gh pr merge "$pr" --repo "$REPO" --squash --match-head-commit "$SHA" \
+            --subject "Add or update $name (checked)"
+          echo "merged=yes" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        if: steps.merge.outputs.merged == 'yes'
+        with:
+          ref: main
+      - name: Write index.json again
+        if: steps.merge.outputs.merged == 'yes'
+        run: bash tools/push-index.sh

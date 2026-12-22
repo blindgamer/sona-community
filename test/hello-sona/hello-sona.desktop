@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Hello Sona (test program)
+Comment=The test program of Sona Community's checks
+Exec=hello-sona
+Terminal=true
+Categories=Utility;

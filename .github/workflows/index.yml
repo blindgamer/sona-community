@@ -1,0 +1,33 @@
+# Write index.json again after a maintainer changes programs/ or
+# takedowns.json on main by hand. (merge.yml does it after its own
+# merges: pushes made with GitHub's own token don't start this one.)
+name: Index
+
+on:
+  push:
+    branches: [main]
+    paths: ["programs/**", "takedowns.json"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: catalog-main
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  index:
+    name: Write index.json
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          ref: main
+      - name: Write index.json again
+        run: bash tools/push-index.sh
