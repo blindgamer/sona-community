@@ -1,5 +1,15 @@
 {
-  "catalogRev": "5b536d8e279d25e5d5950e80d8893345f8e886d0",
+  "catalogRev": "f2baa7f2c026f97afe143f78bb7a0de2a1e8ba3e",
   "format": 1,
-  "programs": []
+  "programs": [
+    {
+      "about": "The test program of Sona Community's checks (not a real program)",
+      "author": "Sona Community",
+      "homepage": "https://github.com/chasecichorz/sona-community",
+      "license": "MIT",
+      "name": "hello-sona",
+      "rev": "72d881f3a5f5a8ae579395dd29d999a894dfb85f",
+      "source": "https://github.com/chasecichorz/sona-community"
+    }
+  ]
 }
