@@ -1,0 +1,17 @@
+{
+  "name": "berry-burst-radio",
+  "about": "Live world radio with 3,991 radio sound models, recording, and screen reader support",
+  "author": "Jessica Mangan",
+  "homepage": "https://github.com/blindgamer/berry-burst-radio",
+  "source": {
+    "type": "github",
+    "owner": "blindgamer",
+    "repo": "berry-burst-radio",
+    "rev": "a91ee66c8ad9d022343ef134eea7b3ac26a0d9d7",
+    "hash": "sha256-h0lii2W3KS9mMOVCSJqMvfZEgN4Fn8x1gdW8wx/N/HM="
+  },
+  "license": "AGPL-3.0-or-later",
+  "recipe": {
+    "kind": "package.nix"
+  }
+}
